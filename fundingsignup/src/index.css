@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 98%;
+    --foreground: 222 47% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 15%;
+
+    --primary: 222 47% 20%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 30% 65%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 14% 92%;
+    --muted-foreground: 220 15% 45%;
+
+    --accent: 240 35% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 14% 90%;
+    --input: 220 14% 90%;
+    --ring: 222 47% 20%;
+
+    --radius: 0.75rem;
+
+    --success: 152 69% 31%;
+    --success-foreground: 0 0% 100%;
+
+    --navy-50: 220 30% 97%;
+    --navy-100: 220 25% 94%;
+    --navy-200: 220 20% 85%;
+    --navy-600: 222 47% 25%;
+    --navy-700: 222 47% 20%;
+    --navy-800: 222 47% 15%;
+    --navy-900: 222 50% 11%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .input-clean {
+    @apply border border-border bg-card px-4 py-3 text-base rounded-xl transition-all duration-200;
+    @apply focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none;
+    @apply placeholder:text-muted-foreground/60;
+    @apply h-12 w-full;
+  }
+
+  select.input-clean {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    padding-right: 2.5rem;
+  }
+
+  .card-clean {
+    @apply bg-card rounded-2xl border border-border;
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.02);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
