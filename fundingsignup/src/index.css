@@ -4,46 +4,43 @@
 
 @layer base {
   :root {
-    --background: 220 20% 98%;
-    --foreground: 222 47% 15%;
+    --background: 227 56% 6%;
+    --foreground: 0 0% 100%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 15%;
+    --card: 219 37% 14%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 15%;
+    --popover: 219 37% 14%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 222 47% 20%;
+    --primary: 217 89% 63%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 30% 65%;
+    --secondary: 219 30% 22%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 220 14% 92%;
-    --muted-foreground: 220 15% 45%;
+    --muted: 219 20% 18%;
+    --muted-foreground: 215 20% 65%;
 
-    --accent: 240 35% 55%;
+    --accent: 217 89% 63%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 222 47% 20%;
+    --border: 219 25% 20%;
+    --input: 219 25% 20%;
+    --ring: 217 89% 63%;
 
     --radius: 0.75rem;
 
     --success: 152 69% 31%;
     --success-foreground: 0 0% 100%;
 
-    --navy-50: 220 30% 97%;
-    --navy-100: 220 25% 94%;
-    --navy-200: 220 20% 85%;
-    --navy-600: 222 47% 25%;
-    --navy-700: 222 47% 20%;
-    --navy-800: 222 47% 15%;
-    --navy-900: 222 50% 11%;
+    --brand-blue: 217 89% 63%;
+    --brand-blue-start: 218 90% 63%;
+    --brand-blue-end: 217 91% 60%;
+    --bg-elevated: 219 37% 14%;
   }
 
   * {
@@ -51,30 +48,86 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
   }
 }
 
 @layer components {
-  .input-clean {
-    @apply border border-border bg-card px-4 py-3 text-base rounded-xl transition-all duration-200;
-    @apply focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none;
-    @apply placeholder:text-muted-foreground/60;
-    @apply h-12 w-full;
+  .ai-bg-grid {
+    background-image:
+      linear-gradient(rgba(78, 141, 245, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78, 141, 245, 0.035) 1px, transparent 1px);
+    background-size: 60px 60px;
   }
 
-  select.input-clean {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  .ai-card {
+    @apply rounded-2xl border;
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+
+  .ai-input {
+    @apply w-full rounded-xl border px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground outline-none transition-all duration-200;
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+
+  .ai-input:focus {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+  }
+
+  select.ai-input {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
     background-position: right 0.75rem center;
     background-repeat: no-repeat;
     background-size: 1.25em 1.25em;
     padding-right: 2.5rem;
   }
 
-  .card-clean {
-    @apply bg-card rounded-2xl border border-border;
-    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.02);
+  .ai-label {
+    @apply mb-1.5 block text-[13px] font-semibold text-foreground;
+  }
+
+  .ai-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200;
+    background: linear-gradient(135deg, #4a8ff6, #3b82f6);
+    box-shadow: 0 4px 14px rgba(74, 143, 246, 0.35);
+  }
+
+  .ai-btn-primary:hover {
+    box-shadow: 0 6px 20px rgba(74, 143, 246, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .ai-btn-primary:disabled {
+    @apply opacity-50 cursor-not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .ai-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold text-foreground bg-transparent transition-all duration-200;
+    border-color: hsl(var(--border));
+  }
+
+  .ai-btn-secondary:hover {
+    border-color: hsl(var(--primary) / 0.5);
+    background-color: hsl(var(--primary) / 0.1);
+  }
+
+  .ai-eyebrow {
+    @apply inline-flex items-center gap-2 text-primary font-semibold text-[13px] tracking-wide uppercase;
+  }
+
+  .ai-live-dot {
+    @apply inline-block w-2 h-2 rounded-full bg-primary animate-pulse;
+  }
+
+  .ai-heading {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    @apply font-extrabold tracking-[-0.02em];
   }
 }
 

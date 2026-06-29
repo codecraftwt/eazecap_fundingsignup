@@ -14,6 +14,17 @@ const FIELDS = [
   'salesAgents', 'referredBy', 'totalSales2024', 'avgMonthlySales', 'incorporatedState',
 ]
 
+const US_STATES = [
+  'ALABAMA', 'ALASKA', 'ARIZONA', 'ARKANSAS', 'CALIFORNIA', 'COLORADO', 'CONNECTICUT',
+  'DELAWARE', 'FLORIDA', 'GEORGIA', 'HAWAII', 'IDAHO', 'ILLINOIS', 'INDIANA', 'IOWA',
+  'KANSAS', 'KENTUCKY', 'LOUISIANA', 'MAINE', 'MARYLAND', 'MASSACHUSETTS', 'MICHIGAN',
+  'MINNESOTA', 'MISSISSIPPI', 'MISSOURI', 'MONTANA', 'NEBRASKA', 'NEVADA',
+  'NEW HAMPSHIRE', 'NEW JERSEY', 'NEW MEXICO', 'NEW YORK', 'NORTH CAROLINA',
+  'NORTH DAKOTA', 'OHIO', 'OKLAHOMA', 'OREGON', 'PENNSYLVANIA', 'RHODE ISLAND',
+  'SOUTH CAROLINA', 'SOUTH DAKOTA', 'TENNESSEE', 'TEXAS', 'UTAH', 'VERMONT',
+  'VIRGINIA', 'WASHINGTON', 'WEST VIRGINIA', 'WISCONSIN', 'WYOMING',
+]
+
 export default function FundingSignupForm() {
   const [form, setForm] = useState({
     firstName: '', lastName: '', companyName: '', companyURL: '', cellPhone: '',
@@ -28,7 +39,6 @@ export default function FundingSignupForm() {
   const [captchaError, setCaptchaError] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [toast, setToast] = useState(null)
-  const [cookieAccepted, setCookieAccepted] = useState(false)
 
   const generateCaptcha = useCallback(() => {
     setCaptchaA(Math.floor(Math.random() * 10) + 1)
@@ -155,198 +165,198 @@ export default function FundingSignupForm() {
     }
   }
 
-  const renderField = (id, label, required, opts = {}) => {
-    const hasError = errors[id]
-    const baseClass = `w-full h-12 px-4 py-3 text-base rounded-xl border transition-all duration-200 bg-card
-      ${hasError ? 'border-destructive ring-2 ring-destructive/10' : 'border-border'}
-      focus:border-primary focus:ring-2 focus:ring-primary/10 focus:outline-none
-      placeholder:text-muted-foreground/60`
+  const inputClass = (id) =>
+    `ai-input ${errors[id] ? 'border-destructive ring-2 ring-destructive/20' : ''}`
 
-    return (
-      <div className="form-group flex flex-col flex-1">
-        <label htmlFor={id} className="text-xs sm:text-sm font-semibold text-navy-800 mb-1.5">
-          {label} {required && <span className="text-destructive ml-0.5">*</span>}
-        </label>
-        {opts.type === 'select' ? (
-          <select id={id} value={form[id]} onChange={handleChange} className={`${baseClass} appearance-none`}>
-            {opts.options.map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
-        ) : (
-          <input
-            type={opts.type || 'text'}
-            id={id}
-            value={form[id]}
-            onChange={opts.phone ? handlePhoneInput : handleChange}
-            onBlur={opts.currency ? () => handleCurrencyBlur(id) : undefined}
-            placeholder={opts.placeholder || ''}
-            min={opts.min}
-            className={baseClass}
-          />
-        )}
-        {hasError && <span className="text-xs text-destructive mt-1">This field is required.</span>}
-      </div>
-    )
-  }
+  const renderField = (id, label, required, opts = {}) => (
+    <div className="flex flex-col">
+      <label htmlFor={id} className="ai-label">
+        {label} {required && <span className="text-destructive ml-0.5">*</span>}
+        {opts.optional && <span className="font-normal text-muted-foreground"> (optional)</span>}
+      </label>
+      {opts.type === 'select' ? (
+        <select id={id} value={form[id]} onChange={handleChange} className={`${inputClass(id)} appearance-none`}>
+          {opts.options.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      ) : (
+        <input
+          type={opts.type || 'text'}
+          id={id}
+          value={form[id]}
+          onChange={opts.phone ? handlePhoneInput : handleChange}
+          onBlur={opts.currency ? () => handleCurrencyBlur(id) : undefined}
+          placeholder={opts.placeholder || ''}
+          min={opts.min}
+          className={inputClass(id)}
+        />
+      )}
+      {errors[id] && <span className="text-xs text-destructive mt-1">This field is required.</span>}
+    </div>
+  )
 
   return (
-    <div className="min-h-screen flex flex-col" style={{
-      backgroundImage: `url("https://images.unsplash.com/photo-1696360088582-d77f026a410b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wyNzQ4Mjd8MHwxfHNlYXJjaHwyN3x8cGxhaW4lMjBkaXJ0eSUyMHdoaXRlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NTE1MjMwNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080")`,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backgroundAttachment: 'fixed',
-    }}>
-      {/* HEADER */}
-      <header className="bg-white/90 backdrop-blur-sm border-b border-gray-200 px-6 sm:px-9 py-3 flex items-center">
-        <img src={logo} alt="EAZE Consulting" className="h-10 w-auto" />
+    <div className="min-h-screen flex flex-col bg-background ai-bg-grid">
+      <header className="border-b border-border bg-card/80 backdrop-blur-md">
+        <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 flex h-16 items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <img src={logo} alt="AI Funding Solutions" className="h-9 w-auto" />
+          </div>
+        </div>
       </header>
 
-      {/* MAIN */}
-      <main className="flex-1 px-4 py-12 sm:py-16">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-center mb-4" style={{
-            fontFamily: 'Poppins, sans-serif',
-            fontWeight: 700,
-            fontSize: '36px',
-            lineHeight: '47px',
-            color: 'rgb(0, 0, 53)',
-          }}>
-            Welcome to EAZE Consulting — We're Delighted to Have You Here!
-          </h1>
-          <p className="text-center max-w-2xl mx-auto mb-10" style={{
-            fontFamily: 'Poppins-Regular, Poppins, sans-serif',
-            fontWeight: 400,
-            fontSize: '20px',
-            lineHeight: '28px',
-            color: 'rgb(0, 0, 53)',
-          }}>
-            Thank you for taking the next step with us. Please complete the brief application below to provide your
-            company information so we can guide you through the next steps. We're committed to helping you move
-            forward on the path to funding success.
-          </p>
-
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl border border-white/20 shadow-2xl p-8 sm:p-12">
-
-          <form onSubmit={handleSubmit} noValidate>
-            {/* Row 1 */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('firstName', 'First Name', true, { placeholder: 'First Name' })}
-              {renderField('lastName', 'Last Name', true, { placeholder: 'Last Name' })}
+      <main className="flex-1 py-16 sm:py-24">
+        <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8">
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <div>
+              <span className="ai-eyebrow">
+                <span className="ai-live-dot" aria-hidden="true"></span>
+                Funding Application
+              </span>
+              <h1 className="ai-heading mt-5 text-[34px] leading-[1.08] text-foreground sm:text-[44px]">
+                The agentic software that{' '}
+                <span className="text-primary">qualifies</span>,{' '}
+                <span className="text-primary">routes</span>, and{' '}
+                <span className="text-primary">funds</span>{' '}
+                your leads.
+              </h1>
+              <p className="mt-5 max-w-md text-[16px] leading-relaxed text-muted-foreground">
+                We optimize raw lead processing into fully funded deals through autonomous systems.
+                Risk-aligned partnerships focused squarely on bottom-line results —{' '}
+                <span className="text-foreground font-semibold">we only make money when you do.</span>
+              </p>
+              <ul className="mt-8 space-y-3.5">
+                {[
+                  'AI-powered lead qualification and routing',
+                  'End-to-end funding automation',
+                  'Transparent, risk-aligned partnership',
+                ].map((text) => (
+                  <li key={text} className="flex items-start gap-3 text-[15px] text-muted-foreground">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7"></path>
+                      </svg>
+                    </span>
+                    {text}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-8 text-[14px] text-muted-foreground">
+                Questions? <a href="mailto:support@eazeconsulting.com" className="font-semibold text-primary no-underline">support@eazeconsulting.com</a>
+              </p>
             </div>
 
-            {/* Row 2 */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('companyName', 'Company Name', true, { placeholder: 'Company Name' })}
-              {renderField('companyURL', 'Company URL', true, { type: 'url', placeholder: 'Company URL' })}
-            </div>
+            <div className="ai-card p-6 sm:p-8">
+              <form onSubmit={handleSubmit} noValidate>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {renderField('firstName', 'First Name', true, { placeholder: 'First Name' })}
+                  {renderField('lastName', 'Last Name', true, { placeholder: 'Last Name' })}
+                  {renderField('companyName', 'Company Name', true, { placeholder: 'Company Name' })}
+                  {renderField('companyURL', 'Company URL', true, { type: 'url', placeholder: 'https://company.com' })}
+                  {renderField('cellPhone', 'Cell Phone', true, { phone: true, placeholder: '(xxx) xxx-xxxx' })}
+                  {renderField('email', 'Email', true, { type: 'email', placeholder: 'you@company.com' })}
+                </div>
 
-            {/* Row 3 */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('cellPhone', 'Cell Phone', true, { phone: true, placeholder: '(xxx) xxx-xxxx' })}
-              {renderField('email', 'Email', true, { type: 'email', placeholder: 'Email' })}
-            </div>
+                <div className="mt-5">
+                  {renderField('companyAddress', 'Company Address', true, { placeholder: 'Street address' })}
+                </div>
 
-            {/* Row 4 */}
-            <div className="mb-4">
-              {renderField('companyAddress', 'Company Address', true, { placeholder: 'Company Address' })}
-            </div>
+                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  {renderField('city', 'City', true, { placeholder: 'City' })}
+                  {renderField('country', 'Country', true)}
+                </div>
 
-            {/* Row 5 - Address */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('city', 'City', true, { placeholder: 'City' })}
-              {renderField('country', 'Country', true)}
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('state', 'State', true)}
-              {renderField('zip', 'Zip', true, { placeholder: 'Zip' })}
-            </div>
+                <div className="mt-5 grid gap-5 sm:grid-cols-3">
+                  {renderField('state', 'State', true, { type: 'select', options: US_STATES })}
+                  {renderField('zip', 'Zip Code', true, { placeholder: 'Zip' })}
+                  {renderField('incorporatedState', 'Incorporated In', true, { type: 'select', options: US_STATES })}
+                </div>
 
-            {/* Row 6 */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-4">
-              {renderField('yearsInBusiness', 'How long have you been in business?', true, { placeholder: 'No of Years' })}
-              {renderField('salesAgents', 'How many Sales Agents do you have?', true, { type: 'number', placeholder: 'No of Agents', min: 0 })}
-              {renderField('referredBy', 'Who were you referred by?', true, { placeholder: 'Referred by' })}
-            </div>
+                <div className="mt-5 grid gap-5 sm:grid-cols-3">
+                  {renderField('yearsInBusiness', 'Years in Business', true, { placeholder: '0' })}
+                  {renderField('salesAgents', 'Sales Agents', true, { type: 'number', placeholder: '0', min: 0 })}
+                  {renderField('referredBy', 'Referred By', true, { placeholder: 'Name' })}
+                </div>
 
-            {/* Row 7 */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 mb-6">
-              {renderField('totalSales2024', 'What was your total sales for 2024?', true, { currency: true, placeholder: '$ 0.00' })}
-              {renderField('avgMonthlySales', 'Average monthly sales volume in 2024?', true, { currency: true, placeholder: '$ 0.00' })}
-              {renderField('incorporatedState', 'What state is your business incorporated in?', true, { placeholder: 'State' })}
-            </div>
+                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  {renderField('totalSales2024', 'Total Sales for 2024', true, { currency: true, placeholder: '$ 0.00' })}
+                  {renderField('avgMonthlySales', 'Avg Monthly Sales (2024)', true, { currency: true, placeholder: '$ 0.00' })}
+                </div>
 
-            {/* CAPTCHA */}
-            <div className="border-t border-navy-100 pt-6 mt-2">
-            <div className="flex justify-center mb-5">
-              <div className="inline-flex items-center gap-4 border-2 border-navy-200/60 rounded-2xl px-6 py-4 bg-navy-50/80 shadow-sm">
-                <span className="text-lg font-bold text-navy-800 whitespace-nowrap select-none">
-                  {captchaA} + {captchaB} =
-                </span>
-                <input
-                  type="text"
-                  value={captchaAnswer}
-                  onChange={(e) => { setCaptchaAnswer(e.target.value); setCaptchaError(false) }}
-                  className={`w-20 h-11 text-center text-lg font-bold border-2 rounded-xl outline-none transition-all duration-200 ${
-                    captchaError
-                      ? 'border-destructive bg-red-50'
-                      : 'border-navy-200 bg-white focus:border-primary focus:ring-2 focus:ring-primary/10'
-                  }`}
-                  maxLength={4}
-                  placeholder="?"
-                />
+                <div className="mt-7 border-t border-border pt-6">
+                  <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="text-[15px] font-semibold text-foreground whitespace-nowrap select-none">
+                        {captchaA} + {captchaB} =
+                      </span>
+                      <input
+                        type="text"
+                        value={captchaAnswer}
+                        onChange={(e) => { setCaptchaAnswer(e.target.value); setCaptchaError(false) }}
+                        className={`w-20 h-11 text-center text-lg font-bold rounded-xl border-2 outline-none transition-all duration-200 ${
+                          captchaError
+                            ? 'border-destructive bg-destructive/10'
+                            : 'border-border bg-card focus:border-primary focus:ring-2 focus:ring-primary/20'
+                        }`}
+                        maxLength={4}
+                        placeholder="?"
+                      />
+                      <button
+                        type="button"
+                        onClick={generateCaptcha}
+                        className="ai-btn-secondary text-xs px-3 py-2"
+                      >
+                        ↻ Refresh
+                      </button>
+                    </div>
+                    {captchaError && (
+                      <p className="text-destructive font-medium text-sm">Incorrect answer. Please try again.</p>
+                    )}
+                  </div>
+                </div>
+
                 <button
-                  type="button"
-                  onClick={generateCaptcha}
-                  className="bg-navy-800 hover:bg-navy-700 text-white font-semibold text-sm rounded-xl px-5 py-2.5 transition-all duration-200 active:scale-95"
+                  type="submit"
+                  disabled={submitting}
+                  className="ai-btn-primary mt-6 w-full sm:w-auto"
                 >
-                  ↻ Refresh
+                  {submitting && (
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                  )}
+                  {submitting ? 'Submitting...' : 'Submit Application'}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                  </svg>
                 </button>
-              </div>
-            </div>
-            {captchaError && (
-              <p className="text-center text-destructive font-medium text-sm -mt-3 mb-5">Incorrect answer. Please try again.</p>
-            )}
-            </div>
 
-            {/* SUBMIT */}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full h-14 bg-gradient-to-r from-navy-800 to-navy-700 text-white rounded-xl text-base font-bold tracking-wide cursor-pointer transition-all duration-200 hover:from-navy-700 hover:to-navy-600 hover:shadow-lg hover:shadow-navy-800/20 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none disabled:hover:scale-100 flex items-center justify-center gap-3"
-            >
-              {submitting && (
-                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-              )}
-              {submitting ? 'Submitting...' : 'Submit Application'}
-            </button>
-          </form>
-        </div>
+                <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground/70">
+                  By submitting, you agree to our{' '}
+                  <a href="#" className="text-primary no-underline">Privacy Policy</a> and{' '}
+                  <a href="#" className="text-primary no-underline">Terms of Service</a>.
+                  We'll only use your details to contact you about your application.
+                </p>
+              </form>
+            </div>
+          </div>
         </div>
       </main>
 
-      {/* COOKIE BANNER */}
-      {!cookieAccepted && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-5 sm:px-7 py-3 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-gray-600 z-50">
-          <span>
-            This website uses cookies to improve your experience. We'll assume you're ok with this, but you can
-            opt-out if you wish. <a href="#" className="text-green-500 no-underline">Cookie settings</a>
-          </span>
-          <button
-            onClick={() => setCookieAccepted(true)}
-            className="bg-navy-800 text-white border-none rounded-lg px-4 py-2 text-xs font-bold cursor-pointer tracking-wide whitespace-nowrap"
-          >
-            ACCEPT
-          </button>
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 py-6">
+          <div className="flex items-center justify-center">
+            <p className="text-[11px] font-semibold tracking-wider text-muted-foreground/50 uppercase">
+              Powered by Eazepay + Aurean AI
+            </p>
+          </div>
         </div>
-      )}
+      </footer>
 
-      {/* TOAST */}
       {toast && (
         <div
           className={`fixed top-6 right-6 z-[9999] px-5 py-3.5 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-300 animate-slide-up ${
-            toast.type === 'success' ? 'bg-green-700' : 'bg-destructive'
+            toast.type === 'success' ? 'bg-success' : 'bg-destructive'
           }`}
         >
           {toast.type === 'success' && '✓ '}{toast.message}

@@ -13,7 +13,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -53,15 +54,12 @@ export default {
           DEFAULT: 'hsl(var(--success))',
           foreground: 'hsl(var(--success-foreground))',
         },
-        navy: {
-          50: 'hsl(var(--navy-50))',
-          100: 'hsl(var(--navy-100))',
-          200: 'hsl(var(--navy-200))',
-          600: 'hsl(var(--navy-600))',
-          700: 'hsl(var(--navy-700))',
-          800: 'hsl(var(--navy-800))',
-          900: 'hsl(var(--navy-900))',
+        'brand-blue': {
+          DEFAULT: 'hsl(var(--brand-blue))',
+          start: 'hsl(var(--brand-blue-start))',
+          end: 'hsl(var(--brand-blue-end))',
         },
+        'bg-elevated': 'hsl(var(--bg-elevated))',
       },
       borderRadius: {
         lg: 'var(--radius)',
