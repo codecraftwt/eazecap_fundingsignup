@@ -278,8 +278,8 @@ export default function FundingSignupForm() {
                 </div>
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                  {renderField('totalSales2024', 'Total Sales for 2024', true, { currency: true, placeholder: '$ 0.00' })}
-                  {renderField('avgMonthlySales', 'Avg Monthly Sales (2024)', true, { currency: true, placeholder: '$ 0.00' })}
+                  {renderField('totalSales2024', 'Total Sales from Last Tax Year', true, { currency: true, placeholder: '$ 0.00' })}
+                  {renderField('avgMonthlySales', 'Averages Monthly Sales', true, { currency: true, placeholder: '$ 0.00' })}
                 </div>
 
                 <div className="mt-7 border-t border-border pt-6">
