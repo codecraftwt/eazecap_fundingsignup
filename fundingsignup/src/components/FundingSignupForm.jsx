@@ -184,7 +184,7 @@ export default function FundingSignupForm() {
       <header className="border-b border-border bg-card/80 backdrop-blur-md">
         <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8 flex h-16 items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <img src={logo} alt="AI Funding Solutions" className="h-9 w-auto" />
+            <img src={logo} alt="AI Funding Solutions" className="h-14 w-auto" />
           </div>
         </div>
       </header>
