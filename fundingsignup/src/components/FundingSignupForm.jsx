@@ -1,12 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
-import axios from 'axios'
+import { useDispatch } from 'react-redux'
+import { fetchSalesforceToken, submitFundingData } from '../store/apiSlice'
 import logo from '@/assets/eaze-logo.png'
-
-const API_URL = import.meta.env.VITE_SF_API_URL || 'https://eazeconsulting.my.salesforce.com/services/apexrest/salesforce/mainapplication/api/fundingdata'
-const API_TOKEN_URL = import.meta.env.VITE_API_TOKEN_URL
-const SF_CLIENT_ID = import.meta.env.VITE_SF_CLIENT_ID
-const SF_CLIENT_SECRET = import.meta.env.VITE_SF_CLIENT_SECRET
-const SF_INSTANCE = import.meta.env.VITE_API_URL || 'https://eazeconsulting.my.salesforce.com'
 
 const FIELDS = [
   'firstName', 'lastName', 'companyName', 'companyURL', 'cellPhone', 'email',
@@ -26,6 +21,7 @@ const US_STATES = [
 ]
 
 export default function FundingSignupForm() {
+  const dispatch = useDispatch()
   const [form, setForm] = useState({
     firstName: '', lastName: '', companyName: '', companyURL: '', cellPhone: '',
     email: '', companyAddress: '', city: '', country: 'United States', state: 'ALABAMA',
@@ -109,20 +105,6 @@ export default function FundingSignupForm() {
     return Object.keys(newErrors).length === 0
   }
 
-  const fetchToken = async () => {
-    if (!API_TOKEN_URL || !SF_CLIENT_ID || !SF_CLIENT_SECRET) return null
-    try {
-      const res = await axios.post(`${API_TOKEN_URL}api/token`, {
-        SF_INSTANCE: SF_INSTANCE,
-        CLIENT_ID: SF_CLIENT_ID,
-        CLIENT_SECRET: SF_CLIENT_SECRET,
-      })
-      return res.data.access_token
-    } catch {
-      return null
-    }
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!validate()) return
@@ -142,11 +124,15 @@ export default function FundingSignupForm() {
         type: 'FundingIntake',
       }
 
-      const headers = { 'Content-Type': 'application/json' }
-      const token = await fetchToken()
-      if (token) headers['Authorization'] = `Bearer ${token}`
+      const tokenResult = await dispatch(fetchSalesforceToken())
+      if (!fetchSalesforceToken.fulfilled.match(tokenResult)) {
+        throw new Error('Authentication failed. Please try again.')
+      }
 
-      await axios.post(API_URL, payload, { headers })
+      const result = await dispatch(submitFundingData(payload))
+      if (!submitFundingData.fulfilled.match(result)) {
+        throw new Error(result.payload || 'Submission failed. Please try again.')
+      }
 
       setToast({ type: 'success', message: 'Application submitted successfully!' })
       setForm({
@@ -157,8 +143,7 @@ export default function FundingSignupForm() {
       })
       generateCaptcha()
     } catch (err) {
-      const msg = err?.response?.data?.message || err.message || 'Submission failed. Please try again.'
-      setToast({ type: 'error', message: msg })
+      setToast({ type: 'error', message: err.message })
     } finally {
       setSubmitting(false)
       setTimeout(() => setToast(null), 5000)
