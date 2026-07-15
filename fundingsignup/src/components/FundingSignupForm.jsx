@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useDispatch } from 'react-redux'
-import { fetchSalesforceToken, submitFundingData } from '../store/apiSlice'
+import { fetchSalesforceToken, submitFundingData, submitToBackupApi } from '../store/apiSlice'
 import logo from '@/assets/eaze-logo.png'
 
 const FIELDS = [
@@ -124,14 +124,27 @@ export default function FundingSignupForm() {
         type: 'FundingIntake',
       }
 
-      const tokenResult = await dispatch(fetchSalesforceToken())
-      if (!fetchSalesforceToken.fulfilled.match(tokenResult)) {
-        throw new Error('Authentication failed. Please try again.')
+      let submitted = false
+
+      // Try primary API
+      try {
+        const tokenResult = await dispatch(fetchSalesforceToken())
+        if (fetchSalesforceToken.fulfilled.match(tokenResult)) {
+          const result = await dispatch(submitFundingData(payload))
+          if (submitFundingData.fulfilled.match(result)) {
+            submitted = true
+          }
+        }
+      } catch (_) {
+        // Primary failed, will try backup
       }
 
-      const result = await dispatch(submitFundingData(payload))
-      if (!submitFundingData.fulfilled.match(result)) {
-        throw new Error(result.payload || 'Submission failed. Please try again.')
+      // Fallback to backup API if primary failed
+      if (!submitted) {
+        const backupResult = await dispatch(submitToBackupApi(payload))
+        if (!submitToBackupApi.fulfilled.match(backupResult)) {
+          throw new Error(backupResult.payload || 'Submission failed on both APIs.')
+        }
       }
 
       setToast({ type: 'success', message: 'Application submitted successfully!' })

@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_SF_API_URL;
+const API_BACKUP_URL = import.meta.env.VITE_SF_API_FALLBACK_URL;
 const API_TOKEN_URL = import.meta.env.VITE_API_TOKEN_URL;
 const SF_CLIENT_ID = import.meta.env.VITE_SF_CLIENT_ID;
 const SF_CLIENT_SECRET = import.meta.env.VITE_SF_CLIENT_SECRET;
@@ -51,6 +52,22 @@ export const submitFundingData = createAsyncThunk(
         // Surface non-auth errors to the caller
       }
       return rejectWithValue(msg);
+    }
+  }
+);
+
+export const submitToBackupApi = createAsyncThunk(
+  "funding/submitBackup",
+  async (payload, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(API_BACKUP_URL, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || error.message || "Backup submission also failed"
+      );
     }
   }
 );
