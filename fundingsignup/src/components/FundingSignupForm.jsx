@@ -1,8 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useDispatch } from 'react-redux'
 import { fetchSalesforceToken, submitFundingData, submitToBackupApi } from '../store/apiSlice'
-import { uploadSignatureToS3 } from '../lib/s3Upload'
-import SignatureCanvas from 'react-signature-canvas'
 import logo from '@/assets/eaze-logo.png'
 
 const FIELDS = [
@@ -24,7 +22,6 @@ const US_STATES = [
 
 export default function FundingSignupForm() {
   const dispatch = useDispatch()
-  const sigCanvas = useRef(null)
   const [form, setForm] = useState({
     firstName: '', lastName: '', companyName: '', companyURL: '', cellPhone: '',
     email: '', companyAddress: '', city: '', country: 'United States', state: 'ALABAMA',
@@ -95,10 +92,6 @@ export default function FundingSignupForm() {
     }
     if (form.cellPhone && !/^\(\d{3}\) \d{3}-\d{4}$/.test(form.cellPhone)) newErrors.cellPhone = true
 
-    if (sigCanvas.current && sigCanvas.current.isEmpty()) {
-      newErrors.signature = true
-    }
-
     setErrors(newErrors)
 
     const userAnswer = parseInt(captchaAnswer.trim(), 10)
@@ -125,19 +118,10 @@ export default function FundingSignupForm() {
           typeof val === 'string' ? val.replace(/^[\$,]\s*|,/g, '').trim() : val,
         ])
       )
-
-      let signatureUrl = '';
-      if (sigCanvas.current && !sigCanvas.current.isEmpty()) {
-        const base64Data = sigCanvas.current.getTrimmedCanvas().toDataURL('image/png');
-        signatureUrl = await uploadSignatureToS3(base64Data);
-      }
-
       const payload = {
         ...cleanForm,
         accountId: form.accountId || '0015w00002PoGAnAAN',
         type: 'FundingIntake',
-        signatureData: signatureUrl,
-        agreementDate: new Date().toISOString().split('T')[0],
       }
 
       let submitted = false
@@ -170,9 +154,6 @@ export default function FundingSignupForm() {
         zip: '', yearsInBusiness: '', salesAgents: '', referredBy: '',
         totalSales2024: '', avgMonthlySales: '', incorporatedState: '',
       })
-      if (sigCanvas.current) {
-        sigCanvas.current.clear();
-      }
       generateCaptcha()
     } catch (err) {
       setToast({ type: 'error', message: err.message })
@@ -297,31 +278,6 @@ export default function FundingSignupForm() {
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                   {renderField('totalSales2024', 'Total Sales from Last Tax Year', true, { currency: true, placeholder: '$ 0.00' })}
                   {renderField('avgMonthlySales', 'Averages Monthly Sales', true, { currency: true, placeholder: '$ 0.00' })}
-                </div>
-
-                <div className="mt-5">
-                  <label className="ai-label">
-                    Signature <span className="text-destructive ml-0.5">*</span>
-                  </label>
-                  <div className={`mt-1 border-2 rounded-xl bg-card overflow-hidden ${errors.signature ? 'border-destructive ring-2 ring-destructive/20' : 'border-border'}`}>
-                    <SignatureCanvas
-                      ref={sigCanvas}
-                      canvasProps={{ className: 'w-full h-40', style: { width: '100%', height: '100%' } }}
-                      onBegin={() => setErrors((prev) => ({ ...prev, signature: false }))}
-                    />
-                  </div>
-                  <div className="flex justify-between items-center mt-2">
-                    {errors.signature ? (
-                      <span className="text-xs text-destructive">Signature is required.</span>
-                    ) : <span />}
-                    <button
-                      type="button"
-                      onClick={() => sigCanvas.current && sigCanvas.current.clear()}
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Clear Signature
-                    </button>
-                  </div>
                 </div>
 
                 <div className="mt-7 border-t border-border pt-6">
